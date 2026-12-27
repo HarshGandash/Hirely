@@ -1,4 +1,4 @@
-# ResumeIQ — AI Resume Analyzer
+# Hirely — AI Resume Analyzer
 
 A full-stack resume review application built with React, FastAPI, OpenAI, PyMuPDF, and SQLite.
 

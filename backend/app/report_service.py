@@ -10,7 +10,7 @@ def create_report(filename: str, result: dict) -> bytes:
     doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=48, leftMargin=48, topMargin=48, bottomMargin=48)
     styles = getSampleStyleSheet()
     title = ParagraphStyle("TitleBlue", parent=styles["Title"], textColor=colors.HexColor("#5145cd"), alignment=0)
-    story = [Paragraph("ResumeIQ Analysis Report", title), Spacer(1, 12)]
+    story = [Paragraph("Hirely Analysis Report", title), Spacer(1, 12)]
     story.append(Paragraph(f"<b>File:</b> {escape(filename)}", styles["BodyText"]))
     story.append(Paragraph(f"<b>Candidate:</b> {escape(result.get('candidate_name','Not identified'))}", styles["BodyText"]))
     story.append(Paragraph(f"<b>Job match indicator:</b> {result.get('job_match_score',0)}%", styles["BodyText"]))

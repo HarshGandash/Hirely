@@ -19,7 +19,7 @@ from .schemas import (
 # ==========================================
 
 SYSTEM_PROMPT = """
-You are ResumeIQ, a professional career assistant.
+You are Hirely, a professional career assistant.
 
 Rules:
 1. Extract only facts present in the supplied resume.
@@ -172,7 +172,7 @@ def generate_with_retry(
     for attempt in range(MAX_RETRIES):
         try:
             print(
-                f"ResumeIQ: Using {model}, "
+                f"Hirely: Using {model}, "
                 f"attempt {attempt + 1}"
             )
 
@@ -315,7 +315,7 @@ def analyze_resume(
             "Resume text is too short to analyze."
         )
 
-    print("ResumeIQ: Starting resume analysis")
+    print("Hirely: Starting resume analysis")
 
     prompt = f"""
 Analyze the following resume professionally.
@@ -385,7 +385,7 @@ Do not invent information.
         )
 
         print(
-            f"ResumeIQ: Detected {len(verified_skills)} skills. "
+            f"Hirely: Detected {len(verified_skills)} skills. "
             "Job matching skipped."
         )
 
@@ -440,7 +440,7 @@ Do not invent information.
         )
 
     print(
-        f"ResumeIQ: Detected {len(verified_skills)} skills. "
+        f"Hirely: Detected {len(verified_skills)} skills. "
         f"Job match: {result['job_match_score']}%"
     )
 

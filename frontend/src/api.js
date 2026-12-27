@@ -26,7 +26,7 @@ async function request(url, options = {}) {
   } catch (error) {
     if (error instanceof TypeError) {
       throw new Error(
-        "Cannot connect to ResumeIQ server. Check whether the FastAPI backend is running."
+        "Cannot connect to Hirely server. Check whether the FastAPI backend is running."
       );
     }
 
@@ -94,7 +94,7 @@ export async function downloadReport(id) {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `resumeiq-report-${id}.pdf`;
+    link.download = `hirely-report-${id}.pdf`;
 
     document.body.appendChild(link);
     link.click();

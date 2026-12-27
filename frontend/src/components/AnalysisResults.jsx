@@ -217,7 +217,7 @@ export default function AnalysisResults({
       <p className="disclaimer">
         {r.disclaimer}
         {' '}
-        ResumeIQ provides informational feedback only.
+        Hirely provides informational feedback only.
         It is not an official ATS score, hiring decision,
         or guarantee of interview selection.
       </p>

@@ -44,4 +44,4 @@ def download_report(analysis_id: int, db: Session = Depends(get_db)):
     if not record:
         raise HTTPException(status_code=404, detail="Analysis not found")
     pdf = create_report(record.filename, json.loads(record.result_json))
-    return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="resumeiq-report-{record.id}.pdf"'})
+    return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="hirely-report-{record.id}.pdf"'})
