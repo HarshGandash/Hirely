@@ -1,19 +1,65 @@
 import json
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from ..database import get_db
+
+from ..analyzer import suggest_jobs
+from ..database import SAVED_ANALYSES_DIR, get_db
 from ..models import Analysis
 
 router = APIRouter(prefix="/api/history", tags=["history"])
 
+
+def _find_saved_files(analysis_id: int) -> dict[str, str] | None:
+    if not SAVED_ANALYSES_DIR.exists():
+        return None
+    pdf_match = next(SAVED_ANALYSES_DIR.glob(f"{analysis_id}_*.pdf"), None)
+    if not pdf_match:
+        return None
+    return {"pdf": f"saved_analyses/{pdf_match.name}"}
+
+
 @router.get("")
-def get_history(db: Session = Depends(get_db)):
-    rows = db.query(Analysis).order_by(Analysis.id.desc()).limit(50).all()
-    return [{"id":r.id,"filename":r.filename,"target_role":r.target_role,"match_score":r.match_score,"created_at":r.created_at.isoformat() if r.created_at else None} for r in rows]
+def history(db: Session = Depends(get_db)):
+    return [
+        {
+            "id": x.id,
+            "filename": x.filename,
+            "target_role": x.target_role,
+            "match_score": x.match_score,
+            "quality_score": x.quality_score,
+            "created_at": x.created_at.isoformat() if x.created_at else None,
+        }
+        for x in db.query(Analysis).order_by(Analysis.created_at.desc()).limit(100).all()
+    ]
+
 
 @router.get("/{analysis_id}")
-def get_analysis(analysis_id: int, db: Session = Depends(get_db)):
-    row = db.query(Analysis).filter(Analysis.id == analysis_id).first()
-    if not row:
-        raise HTTPException(status_code=404, detail="Analysis not found")
-    return {"id":row.id,"filename":row.filename,"target_role":row.target_role,"created_at":row.created_at.isoformat() if row.created_at else None,"result":json.loads(row.result_json)}
+def one(analysis_id: int, db: Session = Depends(get_db)):
+    x = db.query(Analysis).filter(Analysis.id == analysis_id).first()
+    if not x:
+        raise HTTPException(404, "Analysis not found")
+    result = json.loads(x.result_json)
+    if "suggested_jobs" not in result:
+        result["suggested_jobs"] = suggest_jobs(result.get("detected_skills", []))
+    return {
+        "id": x.id,
+        "filename": x.filename,
+        "target_role": x.target_role,
+        "created_at": x.created_at.isoformat() if x.created_at else None,
+        "saved_files": _find_saved_files(x.id),
+        "result": result,
+    }
+
+
+@router.delete("/{analysis_id}")
+def delete(analysis_id: int, db: Session = Depends(get_db)):
+    x = db.query(Analysis).filter(Analysis.id == analysis_id).first()
+    if not x:
+        raise HTTPException(404, "Analysis not found")
+    db.delete(x)
+    db.commit()
+    if SAVED_ANALYSES_DIR.exists():
+        for ext in ("json", "pdf"):
+            for path in SAVED_ANALYSES_DIR.glob(f"{analysis_id}_*.{ext}"):
+                path.unlink(missing_ok=True)
+    return {"deleted": True}
